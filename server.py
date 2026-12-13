@@ -58,14 +58,6 @@ CATEGORY_LABEL = {
     "sports": "賽事",
 }
 
-# Demo score data (fallback). Can be replaced by real API/scraper later.
-DEMO_SCORES = [
-    {"league": "CPBL", "home": "統一獅", "away": "中信兄弟", "homeScore": 4, "awayScore": 2, "status": "已結束", "time": "今晚 18:35"},
-    {"league": "NBA", "home": "Lakers", "away": "Warriors", "homeScore": 112, "awayScore": 108, "status": "已結束", "time": "Today 10:30"},
-    {"league": "Premier League", "home": "Arsenal", "away": "Chelsea", "homeScore": 2, "awayScore": 1, "status": "已結束", "time": "Weekend"},
-    {"league": "NPB", "home": "Giants", "away": "Tigers", "homeScore": 3, "awayScore": 5, "status": "進行中", "time": "18:00"},
-]
-
 CACHE_TTL_SECONDS = 5 * 60
 _cache: dict[str, dict] = {}
 _cache_lock = threading.Lock()
@@ -310,18 +302,6 @@ class Handler(BaseHTTPRequestHandler):
                         "items": [],
                     },
                 )
-            return
-
-        if parsed.path == "/api/scores":
-            # Demo/pluggable scoreboard endpoint.
-            # You can replace DEMO_SCORES with real API/scraper results.
-            self._send_json(200, {
-                "ok": True,
-                "updatedAt": now_iso(),
-                "source": "demo",
-                "items": DEMO_SCORES,
-                "note": "示範比分資料；可在 server.py 接上真實賽事 API/爬蟲。"
-            })
             return
 
         self._send_json(404, {"ok": False, "error": "Not found"})
