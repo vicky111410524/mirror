@@ -9,7 +9,7 @@
 部署完成後，網址格式為：
 
 ```text
-https://<你的GitHub帳號>.github.io/<repo名稱>/
+https://vicky111410524.github.io/mirror/
 ```
 
 例如：`https://vicky.github.io/magic-mirror/`
