@@ -35,10 +35,6 @@ python server.py
 ```
 > 若你的電腦是用 `py` 啟動 Python，可改用：`py server.py`
 
-**Node.js（免安裝套件）**
-```powershell
-cd "C:\Users\vicky\OneDrive\文件\預設專案"
-node server.js
 ```
 
 然後用瀏覽器打開：`http://localhost:3000`
