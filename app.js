@@ -5,13 +5,10 @@
  * - 即時時鐘與問安語音 (Web Speech API)
  * - 天氣/體感/降雨/UV/空氣品質 (Open-Meteo, 免費免金鑰)
  * - 依天氣給出穿搭與出門建議
- * - 本機行事曆提醒 (localStorage)
- * - 新聞/賽事資訊面板 (可替換為真實 API / 爬蟲後端)
+ * - 月曆行事曆提醒 (localStorage)
+ * - 新聞/賽事資訊面板 (本機後端 /api/news 彙整 RSS)
  * - 今日運勢小互動
- *
- * 擴充點：
- * - Voice Recognition：接 Web Speech Recognition（瀏覽器內建）
- * - （可擴充）IoT / 通知服務：由後端串接
+ * - 語音/文字助理 (Web Speech Recognition + 關鍵字指令)
  */
 
 // =====================
@@ -68,7 +65,6 @@ let settings = loadSettings();
 
 let recognition = null;
 let recognizing = false;
-let scoresCache = [];
 
 // =====================
 // News data (live via local backend API, with fallback demo data)
@@ -91,7 +87,7 @@ const NEWS_FEEDS = {
     { source: "賽事中心", time: "今晚", tag: "sport", title: "中華職棒例行賽今晚開打，記得查看先發名單與轉播時間。", url: "https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFp1ZEdvU0FtVnVHZ0pWVXlnQVAB?hl=zh-TW&gl=TW&ceid=TW%3Azh-Hant" },
     { source: "NBA", time: "Morning", tag: "sport", title: "NBA regular season continues with key matchups; check your favorite team's tip-off time.", url: "https://www.nba.com/schedule" },
     { source: "足球", time: "週末", tag: "sport", title: "週末國際足球賽事精選，適合和家人一起看球放鬆。", url: "https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFp1ZEdvU0FtVnVHZ0pWVXlnQVAB?hl=zh-TW&gl=TW&ceid=TW%3Azh-Hant" },
-    { source: "體育快訊", time: "今日", tag: "sport", title: "關注賽事比分可在此模組串接即時 API 或爬蟲資料來源。", url: "https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFp1ZEdvU0FtVnVHZ0pWVXlnQVAB?hl=zh-TW&gl=TW&ceid=TW%3Azh-Hant" },
+    { source: "體育快訊", time: "今日", tag: "sport", title: "賽事結果與賽程，可點擊標題前往體育新聞來源查看。", url: "https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFp1ZEdvU0FtVnVHZ0pWVXlnQVAB?hl=zh-TW&gl=TW&ceid=TW%3Azh-Hant" },
   ],
 };
 
@@ -1221,50 +1217,6 @@ function setStatus(msg) {
 }
 
 // =====================
-// Scores (sports results)
-// =====================
-async function loadScores() {
-  const box = $("scoresList");
-  if (!box) return;
-  try {
-    const res = await fetch("/api/scores", { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    scoresCache = Array.isArray(data.items) ? data.items : [];
-    renderScores(scoresCache, data.source || "demo");
-  } catch (e) {
-    console.warn("Scores unavailable:", e.message);
-    if (!scoresCache.length) {
-      scoresCache = [
-        { league: "CPBL", home: "統一獅", away: "中信兄弟", homeScore: 4, awayScore: 2, status: "已結束", time: "今晚 18:35" },
-        { league: "NBA", home: "Lakers", away: "Warriors", homeScore: 112, awayScore: 108, status: "已結束", time: "Today" },
-      ];
-    }
-    renderScores(scoresCache, "demo");
-  }
-}
-
-function renderScores(items, source = "demo") {
-  const box = $("scoresList");
-  if (!box) return;
-  if (!items.length) {
-    box.innerHTML = `<div class="muted">目前沒有比分資料。</div>`;
-    return;
-  }
-  box.innerHTML = items.map(it => `
-    <div class="score-item">
-      <div class="score-top"><span>${escapeHtml(it.league || "賽事")}</span><span>${escapeHtml(it.time || "")}</span></div>
-      <div class="score-main">
-        <div class="score-team home">${escapeHtml(it.home || "")}</div>
-        <div class="score-val">${escapeHtml(String(it.homeScore ?? "-"))} : ${escapeHtml(String(it.awayScore ?? "-"))}</div>
-        <div class="score-team away">${escapeHtml(it.away || "")}</div>
-      </div>
-      <div class="score-status">${escapeHtml(it.status || "")}${source === "demo" ? " · 示範資料" : ""}</div>
-    </div>
-  `).join("");
-}
-
-// =====================
 // Media player
 // =====================
 function handleMediaFile(file) {
@@ -1399,17 +1351,6 @@ function handleVoiceCommand(text, opts = {}) {
     reply(`${title}\n${advice}`);
     return;
   }
-  if (has("比分", "賽事結果")) {
-    switchPage("news");
-    loadScores();
-    const top = scoresCache.slice(0,3).map(s => `${s.home} ${s.homeScore}:${s.awayScore} ${s.away}（${s.status}）`);
-    if (top.length) {
-      reply(`賽事比分：\n${top.join("\n")}`);
-    } else {
-      reply("目前顯示的是示範比分，請到新聞賽事頁查看。");
-    }
-    return;
-  }
   if (has("總覽", "首頁")) { switchPage("home"); reply("已切換到總覽頁。"); return; }
   if (has("智慧生活", "小助理", "助理頁")) { switchPage("smart"); reply("已切換到智慧生活頁。"); return; }
   if (has("新聞頁", "新聞賽事")) { switchPage("news"); reply("已切換到新聞賽事頁。"); return; }
@@ -1418,7 +1359,7 @@ function handleVoiceCommand(text, opts = {}) {
   if (has("運勢頁")) { switchPage("fortune"); reply("已切換到運勢分析頁。"); return; }
 
   setVoiceStatus(`未辨識指令：${raw}`);
-  setAssistantReply(`我聽到了：「${raw}」\n但還不認識這個指令。\n可試試：今天天氣、播報新聞、我的行程、今日穿搭、今日運勢、賽事比分。\n也可說：切換到總覽/新聞賽事/運勢分析/智慧生活。`);
+  setAssistantReply(`我聽到了：「${raw}」\n但還不認識這個指令。\n可試試：今天天氣、播報新聞、我的行程、今日穿搭、今日運勢。\n也可說：切換到總覽/新聞賽事/運勢分析/智慧生活。`);
   if (speak) speakText("我聽到了，但還不認識這個指令。你可以試試看說今天天氣、播報新聞、我的行程、今日穿搭或今日運勢。");
 }
 
@@ -1435,7 +1376,7 @@ function handleAssistantTextSubmit() {
 }
 
 function showVoiceHelp() {
-  alert("可用指令範例（語音/打字都可）：\n- 今天天氣 / 會不會下雨\n- 播報新聞\n- 我的行程 / 行事曆\n- 今日穿搭 / 今天穿什麼\n- 今日運勢\n- 賽事比分\n- 切換到總覽/新聞賽事/運勢分析/智慧生活");
+  alert("可用指令範例（語音/打字都可）：\n- 今天天氣 / 會不會下雨\n- 播報新聞\n- 我的行程 / 行事曆\n- 今日穿搭 / 今天穿什麼\n- 今日運勢\n- 切換到總覽/新聞賽事/運勢分析/智慧生活");
 }
 
 // =====================
@@ -1476,7 +1417,6 @@ function bindEvents() {
 
   $("btnFortune")?.addEventListener("click", showFortune);
   $("btnSpeakNews")?.addEventListener("click", speakCurrentNews);
-  $("btnRefreshScores")?.addEventListener("click", loadScores);
   $("btnVoiceHelp")?.addEventListener("click", showVoiceHelp);
 
   // Media
@@ -1543,7 +1483,6 @@ function init() {
   renderAdvice({});
   renderOutfit({});
   initFortuneUI();
-  loadScores();
 
   // Update clock every second
   setInterval(updateClock, 1000);
@@ -1554,7 +1493,7 @@ function init() {
 
   // Load live news from local backend (falls back to demo data if unavailable)
   loadAllNews();
-  setInterval(() => { loadAllNews(); loadScores(); }, 5 * 60 * 1000);
+  setInterval(loadAllNews, 5 * 60 * 1000);
 
   // Auto speak greeting (may be blocked by browser until user gesture)
   if (settings.autoSpeak) {
