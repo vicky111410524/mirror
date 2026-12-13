@@ -570,10 +570,15 @@ function ymd(d) {
   return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
 }
 function parseYmd(s) {
-  const m = /^(d{4})-(d{2})-(d{2})$/.exec(String(s || "").trim());
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || "").trim());
   if (!m) return null;
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  return Number.isNaN(d.getTime()) ? null : d;
+  const y = Number(m[1]);
+  const mo = Number(m[2]) - 1;
+  const day = Number(m[3]);
+  const d = new Date(y, mo, day);
+  // 拒絕不存在的日期（例如 2026-02-31 會被 Date 自動進位）
+  if (d.getFullYear() !== y || d.getMonth() !== mo || d.getDate() !== day) return null;
+  return d;
 }
 function formatDateZh(ymdStr) {
   const d = parseYmd(ymdStr);
