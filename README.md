@@ -1,54 +1,65 @@
 # Modern Magic Mirror（家用小魔鏡）
 
-一個可直接在瀏覽器執行的「智慧魔鏡」MVP 儀表板，適合放在平板、電腦螢幕或樹莓派 + 顯示器上當作家用小魔鏡。
+一個純前端的「智慧魔鏡」儀表板，部署到 **GitHub Pages** 後即可用固定網址開啟，適合放在平板、電腦螢幕或樹莓派 + 顯示器上當作家用小魔鏡。
 
-## 已實作
+> 重點：GitHub Pages 只能執行前端（HTML / CSS / JS），因此「即時新聞」會使用內建示範資料；其餘功能不受影響。
 
-- **即時時鐘 / 日期 / 問安語**：依時間顯示早安、午安、晚安。
-- **語音問安（TTS）**：使用瀏覽器 Web Speech API 朗讀問安與天氣摘要。
-- **今日晨報 / 新聞播報**：可語音播報天氣、行程與新聞重點。
-- **天氣與環境資訊**：使用 [Open-Meteo](https://open-meteo.com/)（免 API Key）取得
-  - 即時氣溫 / 體感溫度
-  - 今日最高最低
-  - 降雨機率
-  - 紫外線 UV
-  - 空氣品質 AQI（US AQI）
-- **智慧提醒**：依天氣自動產生「帶傘 / 加衣 / 防曬 / 戴口罩」建議。
-- **今日穿搭建議**：依氣溫、降雨、UV、空氣品質給出穿搭與配件建議，並提供可放大的穿搭示意圖。
-- **月曆行事曆**：月曆檢視，可依日期新增/刪除提醒事項，儲存在瀏覽器 localStorage。
-- **重點訊息面板（真實新聞）**：透過本機後端 `/api/news` 抓取 RSS，提供「國內 / 國際 / 賽事」即時標題與連結（含快取）。
-- **今日運勢分析**：可選星座並產生今日運勢分析。
-- **語音 / 文字助理**：以關鍵字指令操作（天氣、新聞、行程、穿搭、運勢、切換頁面），支援語音與打字輸入。
-- **音樂 / 影片播放器**：可播放本機音訊或影片檔。
-- **設定面板**：可設定名稱、地點（下拉選單）、自動語音問安。
+## 線上使用（GitHub Pages）
 
-## 快速開始（建議：含本機後端）
+部署完成後，網址格式為：
 
-### 方法 1：啟動本機後端（提供即時新聞 API）
-
-兩種後端擇一即可，功能相同（靜態檔案 + `/api/news`）：
-
-**Python（需已安裝 Python）**
-```powershell
-cd "C:\Users\vicky\OneDrive\文件\預設專案"
-python server.py
-```
-> 若你的電腦是用 `py` 啟動 Python，可改用：`py server.py`
-
+```text
+https://<你的GitHub帳號>.github.io/<repo名稱>/
 ```
 
-然後用瀏覽器打開：`http://localhost:3000`
+例如：`https://vicky.github.io/magic-mirror/`
 
-可用 API：
-- `http://localhost:3000/api/health`
-- `http://localhost:3000/api/news?category=domestic`（國內）
-- `http://localhost:3000/api/news?category=global`（國際）
-- `http://localhost:3000/api/news?category=sports`（賽事）
+- 使用 HTTPS，麥克風權限較不容易被瀏覽器阻擋
+- 建議使用 **Chrome / Edge**（語音辨識支援較佳）
+- 同一個網址在任何裝置打開都能使用，但設定與行事曆只存在各自的瀏覽器
 
-### 方法 2：直接打開前端（不啟動後端）
-直接用瀏覽器開啟 `index.html` 也可使用天氣、穿搭、行事曆、語音等功能；但新聞區會因為沒有後端 API 而退回內建示範資料。
+## 部署到 GitHub Pages（步驟）
 
-> 建議使用 Chrome / Edge。語音功能可能需要使用者先點擊一次頁面按鈕才可播放。
+### 1. 建立 Repository
+
+1. 登入 GitHub，點右上角 **+ → New repository**
+2. 輸入名稱（例如 `magic-mirror`）
+3. 選擇 **Public**（免費帳號的 Pages 需要公開 repo）
+4. 建立後把以下檔案上傳到 repo 根目錄：
+   - `index.html`
+   - `styles.css`
+   - `app.js`
+   - `README.md`
+
+### 2. 啟用 GitHub Pages
+
+1. 進入 repo 的 **Settings**
+2. 左側選 **Pages**
+3. **Source** 選 `Deploy from a branch`
+4. **Branch** 選 `main`、資料夾選 `/(root)`
+5. 按 **Save**
+
+等待約 1～2 分鐘，Pages 頁面上方會出現網址，打開即可使用。
+
+### 3. 之後更新
+
+直接修改 repo 裡的檔案並 commit，GitHub Pages 會自動重新部署，重新整理網頁即可看到新版。
+
+> 若出現 404，先確認 Branch 與資料夾設定正確，並稍等幾分鐘讓部署完成。
+
+## GitHub Pages 上的功能狀態
+
+| 功能 | 狀態 | 說明 |
+| --- | --- | --- |
+| 天氣 / 體感 / 降雨 / UV / AQI | ✅ 正常 | 瀏覽器直接連 Open-Meteo（免 API Key） |
+| 穿搭建議＋放大示意圖 | ✅ 正常 | 依天氣自動產生 |
+| 月曆行事曆 | ✅ 正常 | 存在瀏覽器 localStorage，不跨裝置同步 |
+| 運勢分析 | ✅ 正常 | 可選擇星座 |
+| 語音問安 / 朗讀 | ✅ 正常 | 使用瀏覽器 Web Speech API |
+| 語音 / 文字助理 | ✅ 正常 | 關鍵字指令；語音辨識建議 Chrome / Edge |
+| 音樂 / 影片播放 | ✅ 正常 | 播放本機檔案 |
+| 設定（名稱 / 地點 / 自動問安） | ✅ 正常 | 存在瀏覽器 localStorage |
+| 即時新聞 | ⚠️ 示範資料 | GitHub Pages 無法抓取 RSS，新聞會標示「示範資料」；標題仍可點擊開啟來源網站 |
 
 ## 專案結構
 
@@ -56,25 +67,25 @@ python server.py
 .
 ├── index.html   # 頁面結構（含上方分頁切換）
 ├── styles.css   # 魔鏡深色 UI 樣式
-├── app.js       # 前端邏輯（天氣、建議、行事曆、語音、新聞載入、分頁切換）
-├── server.py    # Python 本機後端（靜態檔案 + /api/news）
-├── server.js    # Node.js 本機後端（替代方案，功能相同）
+├── app.js       # 前端邏輯
 └── README.md    # 說明文件
 ```
 
 ## 介面說明（已分頁）
 
 上方導覽列可切換頁面（不會把所有功能擠在同一頁）：
+
 - **總覽**：時間/問安 + 天氣與環境提醒
 - **穿搭建議**：依天氣產生穿搭與配件建議（示意圖可放大）
 - **行事曆**：月曆規劃，可新增/刪除各日提醒（localStorage）
-- **新聞賽事**：國內/國際/賽事即時新聞（標題可點擊開啟來源）
+- **新聞賽事**：國內/國際/賽事新聞（Pages 上為示範資料；標題可點擊）
 - **運勢分析**：星座選擇與今日運勢分析
 - **智慧生活**：語音/文字助理、媒體播放
 
 ## 語音 / 文字助理可用指令（範例）
 
 可用語音或打字輸入：
+
 - 今天天氣 / 會不會下雨
 - 播報新聞
 - 我的行程 / 行事曆
@@ -85,24 +96,17 @@ python server.py
 ## 如何客製化
 
 ### 1) 修改預設位置與名稱
+
 - 在畫面右上角「⚙ 設定」中修改（會存到 localStorage）。
 - 或直接修改 `app.js` 裡的 `DEFAULT_SETTINGS`。
 
-### 2) 真實新聞（RSS）
-本機後端提供 `GET /api/news?category=domestic|global|sports`：
-- 依分類抓取 RSS，合併去重後回傳 JSON 給前端
-- 內建快取，避免頻繁請求來源
-- 前端 `app.js` 會自動呼叫 API；若後端沒開，會退回內建示範資料
-- **Python 後端**（`server.py`）：每類別合併多個來源
-- **Node 後端**（`server.js`）：每類別使用單一 Google News RSS 來源
+### 2) 修改新聞示範資料
 
-目前 Python 後端內建來源（可在 `server.py` 的 `FEEDS` 修改）：
-- **國內**：Google News(TW) + 自由時報 RSS + 聯合新聞網 RSS
-- **國際**：Google News(US) + BBC World RSS
-- **賽事**：Google News Sports(TW) + UDN 運動 RSS + ESPN RSS
+- 新聞內容來自 `app.js` 裡的 `NEWS_FEEDS`，可直接修改標題與連結。
 
 ## 注意事項
 
 - 天氣與空氣品質資料來源為 Open-Meteo，實際可用性依網路與服務狀態而定。
-- 新聞來源透過後端彙整 RSS；若要上線或商用，請確認來源授權與使用規範。
+- 新聞示範資料的連結為各新聞/體育網站首頁，僅供示意。
 - 運勢等模組建議以「生活娛樂與提醒」為定位，不作醫療或專業決策依據。
+- 語音辨識需麥克風權限；不支援的瀏覽器會提示改用 Chrome。
