@@ -12,41 +12,6 @@
 https://vicky111410524.github.io/mirror/
 ```
 
-例如：`https://vicky.github.io/magic-mirror/`
-
-- 使用 HTTPS，麥克風權限較不容易被瀏覽器阻擋
-- 建議使用 **Chrome / Edge**（語音辨識支援較佳）
-- 同一個網址在任何裝置打開都能使用，但設定與行事曆只存在各自的瀏覽器
-
-## 部署到 GitHub Pages（步驟）
-
-### 1. 建立 Repository
-
-1. 登入 GitHub，點右上角 **+ → New repository**
-2. 輸入名稱（例如 `magic-mirror`）
-3. 選擇 **Public**（免費帳號的 Pages 需要公開 repo）
-4. 建立後把以下檔案上傳到 repo 根目錄：
-   - `index.html`
-   - `styles.css`
-   - `app.js`
-   - `README.md`
-
-### 2. 啟用 GitHub Pages
-
-1. 進入 repo 的 **Settings**
-2. 左側選 **Pages**
-3. **Source** 選 `Deploy from a branch`
-4. **Branch** 選 `main`、資料夾選 `/(root)`
-5. 按 **Save**
-
-等待約 1～2 分鐘，Pages 頁面上方會出現網址，打開即可使用。
-
-### 3. 之後更新
-
-直接修改 repo 裡的檔案並 commit，GitHub Pages 會自動重新部署，重新整理網頁即可看到新版。
-
-> 若出現 404，先確認 Branch 與資料夾設定正確，並稍等幾分鐘讓部署完成。
-
 ## GitHub Pages 上的功能狀態
 
 | 功能 | 狀態 | 說明 |
