@@ -319,17 +319,6 @@
             </ul>
             <div class="panel-footer muted small-note">新聞由本機後端 <code>/api/news</code> 彙整 RSS 來源（Python）。</div>
           </section>
-
-          <section class="panel scores-panel">
-            <div class="panel-header">
-              <h2>賽事比分 / 結果</h2>
-              <button class="btn small ghost" id="btnRefreshScores" type="button">更新比分</button>
-            </div>
-            <div class="scores-list" id="scoresList">
-              <!-- scores injected here -->
-            </div>
-            <div class="panel-footer muted small-note">目前為示範資料（可在 <code>server.py</code> 的 <code>/api/scores</code> 接真實賽事 API/爬蟲）。</div>
-          </section>
         </div>
       </section>
 
@@ -412,14 +401,14 @@
         <div class="page-grid smart-grid">
           <section class="panel">
             <div class="panel-header">
-              <h2>智慧生活控制</h2>
+              <h2>智慧生活</h2>
               <div class="panel-meta">語音 / 媒體</div>
             </div>
             <div class="smart-cards-grid">
               <div class="mini-card assistant-card">
                 <div class="mini-icon">🤖</div>
-                <div class="mini-title">AI / 語音助理</div>
-                <div class="mini-desc">可用語音或打字下指令：「今天天氣」「播報新聞」「我的行程」「今日穿搭」「今日運勢」「賽事比分」「切換到新聞賽事」。</div>
+                <div class="mini-title">語音 / 文字助理</div>
+                <div class="mini-desc">可用語音或打字下指令：「今天天氣」「播報新聞」「我的行程」「今日穿搭」「今日運勢」「切換到新聞賽事」。</div>
 
                 <div class="assistant-chat">
                   <div class="assistant-reply" id="assistantReply">可輸入文字或使用語音指令。</div>
